@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lsndesk"
+version = "0.2.0"
+description = "Compartilhamento de tela consentido para Linux e Windows"
+requires-python = ">=3.10"
+dependencies = ["aiohttp>=3.11,<4"]
+
+[project.optional-dependencies]
+agent = ["PyAutoGUI>=0.9.54,<1", "dbus-next>=0.2.3,<1; sys_platform == 'linux'"]
+
+[project.scripts]
+lsndesk = "lsndesk.server:main"
+lsndesk-agent = "lsndesk.agent:main"
+
+[tool.setuptools.package-data]
+lsndesk = ["static/*", "static/fonts/*"]

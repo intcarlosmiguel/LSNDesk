@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#F6F5F1">
+  <title>LSNDesk · Acesso remoto</title>
+  <link rel="preload" href="/static/fonts/inter-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/transfer.js" defer></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Ir ao conteúdo</a>
+  <header class="app-header">
+    <a class="wordmark" href="/" aria-label="LSNDesk, início">LSNDesk<span class="version">0.2</span></a>
+    <nav aria-label="Aplicativo">
+      <button id="settings" class="button-quiet">Configuração</button>
+      <button id="help" class="button-quiet">Ajuda <span aria-hidden="true">↗</span></button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section id="lobby" class="lobby" aria-labelledby="page-title">
+      <div class="intro">
+        <h1 id="page-title">Acesso remoto.</h1>
+        <p>Conecte a um computador ou compartilhe sua tela.</p>
+      </div>
+      <div class="connection-grid">
+        <section class="connect-section" aria-labelledby="connect-title">
+          <h2 id="connect-title">Conectar a um computador</h2>
+          <p class="section-description">Informe o código de quem vai receber o acesso.</p>
+          <form id="connect-form" novalidate>
+            <label for="remote">Código de acesso</label>
+            <input id="remote" class="code-input" autocomplete="off" autocapitalize="characters" maxlength="64" placeholder="0000 0000 0000" spellcheck="false" aria-describedby="remote-hint remote-error">
+            <p id="remote-error" class="field-error" hidden></p>
+            <p id="remote-hint" class="field-hint">A conexão começa depois da autorização.</p>
+            <button id="connect" type="submit" class="button-primary"><span id="connect-label">Conectar</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+          </form>
+        </section>
+
+        <section class="share-section" aria-labelledby="share-title">
+          <h2 id="share-title">Compartilhar este computador</h2>
+          <p class="section-description">Você escolhe o que compartilhar e quem pode acessar.</p>
+          <div id="share-empty">
+            <p class="share-guidance">Selecione uma tela para gerar seu código de acesso.</p>
+            <button id="share" class="button-secondary"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="1.5"/><path d="M8 21h8m-4-4v4"/></svg><span id="share-label">Selecionar tela</span></button>
+          </div>
+          <div id="share-ready" hidden>
+            <div class="code-row"><output id="code" class="access-code" aria-label="Seu código de acesso"></output><button id="copy" class="button-icon" aria-label="Copiar código" title="Copiar código" hidden><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="1.5"/><path d="M16 8V4H4v12h4"/></svg><span id="copy-feedback" class="copy-feedback" hidden>Copiado</span></button></div>
+            <p id="code-validity" class="field-hint">Válido para novas conexões por 10 minutos.</p>
+            <div class="local-preview-row"><video id="local-preview" autoplay muted playsinline aria-label="Prévia local da tela selecionada"></video><div><p class="preview-label">Tela selecionada</p><p id="share-state" class="field-hint">Aguardando solicitação.</p></div></div>
+            <div class="inline-actions"><button id="setup-control" class="button-link">Configurar mouse e teclado</button><button id="stop-sharing" class="button-link">Parar compartilhamento</button></div>
+          </div>
+          <section id="approval" class="access-request" aria-labelledby="approval-title" hidden>
+            <h3 id="approval-title">Uma pessoa solicitou acesso à sua tela.</h3>
+            <p>A identidade do solicitante não foi verificada. Confirme com quem você compartilhou o código.</p>
+            <div class="button-row"><button id="approve" class="button-primary">Permitir visualização</button><button id="reject" class="button-quiet">Recusar</button></div>
+          </section>
+        </section>
+      </div>
+      <footer class="lobby-footer"><span>Linux e Windows</span><span>Uma conexão. Sempre com sua permissão.</span></footer>
+    </section>
+
+    <section id="session" class="session" aria-label="Sessão remota" hidden>
+      <header class="session-toolbar">
+        <div class="session-identity"><span class="wordmark compact">LSNDesk</span><span class="toolbar-divider" aria-hidden="true">/</span><h1 id="session-title" tabindex="-1">Computador remoto</h1><span id="session-state" class="session-state" role="status">Conectando</span></div>
+        <nav class="session-actions" aria-label="Ações da sessão">
+          <button id="revoke-control" class="button-secondary" hidden>Revogar controle</button>
+          <button id="toggle-control" class="button-quiet" aria-haspopup="dialog">Controle</button>
+          <button id="toggle-files" class="button-quiet" aria-expanded="false" aria-controls="files-panel">Arquivos<span id="files-indicator" class="activity-dot" aria-label="Arquivo recebido" hidden></span></button>
+          <button id="fullscreen" class="button-icon" title="Tela cheia" aria-label="Tela cheia"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button>
+          <button id="end" class="button-end">Encerrar</button>
+        </nav>
+      </header>
+      <div id="session-shell" class="session-shell">
+        <div class="screen-stage">
+          <video id="screen" autoplay playsinline tabindex="0" aria-label="Tela remota. Clique para usar mouse e teclado quando autorizado." aria-describedby="focus-state"></video>
+          <div id="session-pending" class="session-pending"><span class="spinner" aria-hidden="true"></span><h2 id="pending-title">Aguardando autorização</h2><p id="pending-description">A outra pessoa precisa permitir a visualização.</p></div>
+        </div>
+        <aside id="files-panel" class="files-panel" aria-labelledby="files-title" hidden>
+          <header class="panel-header"><h2 id="files-title">Arquivos</h2><button id="files-close" class="button-icon" aria-label="Fechar arquivos"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></header>
+          <p class="panel-description">Envie nos dois sentidos.<br>Até 100 MiB por arquivo.</p>
+          <div class="file-compose"><input type="file" id="file" class="visually-hidden" tabindex="-1" aria-hidden="true" aria-label="Escolher arquivo" disabled><button id="choose-file" class="button-secondary" disabled>Escolher arquivo</button><p id="selected-file" class="file-name" hidden></p><button id="send-file" class="button-primary" disabled hidden>Enviar arquivo</button><button id="cancel-send" class="button-link" hidden>Cancelar envio</button></div>
+          <div id="file-empty" class="file-empty"><svg aria-hidden="true" width="28" height="32" viewBox="0 0 24 28"><path d="M5 2h9l5 5v19H5V2Zm9 0v6h5M8 14h8M8 18h6"/></svg><h3>Nenhum arquivo nesta sessão</h3><p>Escolha um arquivo para enviar.<br>O destinatário precisa aceitar.</p></div>
+          <p id="file-status" class="file-status" role="status" aria-live="polite">Aguardando canal de arquivos.</p>
+          <div id="send-progress-row" class="progress-row" hidden><div><span>Enviando</span><output id="send-percent">0%</output></div><progress id="file-progress" max="100" value="0" aria-label="Progresso de envio" hidden></progress></div>
+          <div id="receive-progress-row" class="progress-row" hidden><div><span>Recebendo</span><output id="receive-percent">0%</output></div><progress id="receive-progress" max="100" value="0" aria-label="Progresso de recebimento" hidden></progress></div>
+          <section id="incoming-file" class="incoming-file" aria-labelledby="incoming-name" hidden><p class="file-caption">Receber arquivo</p><h3 id="incoming-name"></h3><p id="incoming-size"></p><div class="button-row"><button id="accept-file" class="button-primary">Aceitar</button><button id="reject-file" class="button-quiet">Recusar</button></div></section>
+          <button id="cancel-receive" class="button-link" hidden>Cancelar recebimento</button>
+          <a id="download-file" class="download-file" hidden>Salvar arquivo recebido <span aria-hidden="true">↓</span></a>
+        </aside>
+      </div>
+      <footer class="session-footer"><span id="focus-state">Somente visualização.</span><span>Esc libera a entrada local</span></footer>
+    </section>
+  </main>
+  <div id="notice" class="app-notice" role="status" aria-live="polite">As conexões exigem autorização em cada sessão.</div>
+
+  <dialog id="control-dialog" aria-labelledby="control-dialog-title">
+    <header class="dialog-header"><h2 id="control-dialog-title">Mouse e teclado</h2><button id="control-close" class="button-icon" aria-label="Fechar configuração"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></header>
+    <div id="control-intro"><p>Para receber controle remoto, selecione uma tela e conecte o agente neste computador.</p><p>Quem acessa precisa apenas do navegador. A visualização funciona sem o agente.</p><button id="control-intro-close" class="button-secondary">Entendi</button></div>
+    <section id="host-tools" hidden><p id="agent-status">Agente nativo desconectado.</p><p id="control-scope">O controle precisa de uma autorização separada da visualização.</p>
+      <details id="agent-setup"><summary>Configurar neste computador <span aria-hidden="true">+</span></summary><div class="setup-content"><p>1. Instale o agente no computador que compartilha a tela.</p><code>pip install -e '.[agent]'</code><p>2. Execute este comando no terminal.</p><code id="agent-command">lsndesk-agent --server URL --code CÓDIGO</code><p>3. Cole o segredo no terminal. Não o envie ao visitante.</p><label for="agent-secret">Segredo do agente</label><div class="secret-row"><input id="agent-secret" type="password" readonly autocomplete="off"><button id="copy-agent" class="button-secondary">Copiar</button></div><p>Windows/X11: compartilhe o monitor principal. Wayland: selecione o mesmo monitor no navegador e no portal do sistema.</p></div></details>
+      <label id="monitor-field" class="check" hidden><input type="checkbox" id="monitor-confirm"><span>Confirmei que o monitor compartilhado corresponde ao do agente.</span></label>
+      <div id="control-request" class="control-request" hidden><h3>Permitir mouse e teclado?</h3><p>O visitante solicitou controle e poderá interagir com este computador.</p></div>
+      <div class="button-row"><button id="allow-control" class="button-primary" disabled>Permitir controle</button><button id="control-dismiss" class="button-quiet">Manter somente visualização</button></div>
+    </section>
+    <section id="guest-tools" hidden><p id="control-status">Somente visualização.</p><p>Clique na imagem quando o controle for autorizado. Esc libera as teclas e o foco local.</p><div class="button-row"><button id="request-control" class="button-primary" disabled>Solicitar controle</button><button id="send-escape" class="button-secondary" disabled>Enviar Esc remoto</button></div></section>
+  </dialog>
+  <dialog id="help-dialog" aria-labelledby="help-title"><header class="dialog-header"><h2 id="help-title">Uma conexão, passo a passo.</h2><button id="help-close" class="button-icon" aria-label="Fechar ajuda"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></header><ol class="help-steps"><li><strong>Selecione uma tela.</strong><p>No computador que será acessado, escolha o que deseja compartilhar.</p></li><li><strong>Compartilhe o código.</strong><p>A outra pessoa informa o código no mesmo servidor. Você aprova a visualização.</p></li><li><strong>Autorize o controle, se desejar.</strong><p>Conecte o agente e use Controle para permitir mouse e teclado. Você pode revogar a qualquer momento.</p></li><li><strong>Envie arquivos.</strong><p>Abra Arquivos na sessão. Cada recebimento precisa ser aceito e salvo.</p></li></ol><p class="help-note">Uma conexão ativa não termina quando o código expira. Em redes diferentes, a infraestrutura atual pode não conseguir estabelecer a transmissão.</p></dialog>
+</body>
+</html>
